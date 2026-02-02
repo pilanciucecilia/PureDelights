@@ -1,12 +1,17 @@
-import { CreateUserParams, SignInParams } from "@/type";
-import { Account, Avatars, Client, Databases, ID, Query } from "react-native-appwrite";
+import { CreateUserParams, GetMenuParams, SignInParams } from "@/type";
+import { Account, Avatars, Client, Databases, ID, Query, Storage } from "react-native-appwrite";
 
 export const appwriteConfig = {
     endpoint: process.env.EXPO_PUBLIC_APPWRITE_ENDPOINT!,
     projectId: process.env.EXPO_PUBLIC_APPWRITE_PROJECT_ID!,
     platform: "com.StickyBites.stickybites",
     databaseId: '697c7d7d002038508a88',
+    bucketId: '697f9d35003a59770bd0',
     userTableId: 'user',
+    categoriesTableId: 'categories',
+    menuTableId: 'menu',
+    customizationsTableId: 'customizations',
+    menuCustomizationsTableId: 'menu_customizations'
 }
 
 export const client = new Client();
@@ -18,7 +23,7 @@ client
 
 export const account = new Account(client);
 export const databases = new Databases(client);
-
+export const storage = new Storage(client);
 const avatars = new Avatars(client);
 
 export const createUser = async ({ email, password, name }: CreateUserParams) => {
@@ -65,5 +70,36 @@ export const getCurrentUser = async () => {
             return currentUser.documents[0];
     } catch (e) {
         return null;
+    }
+}
+
+export const getMenu = async ({ category, query }: GetMenuParams) => {
+    try {
+        const queries: string[] = [];
+
+        if(category) queries.push(Query.equal('categories', category));
+        if(query) queries.push(Query.search('name', query));
+
+        const menus = await databases.listDocuments(
+            appwriteConfig.databaseId,
+            appwriteConfig.menuTableId,
+            queries,
+        )
+        return menus.documents;
+    } catch (e) {
+        throw new Error(e as string);
+    }
+} 
+
+export const getCategories = async () => {
+    try {
+        const categories = await databases.listDocuments(
+            appwriteConfig.databaseId,
+            appwriteConfig.categoriesTableId,
+        )
+
+        return categories.documents;
+    } catch (e) {
+        throw new Error(e as string);
     }
 }
