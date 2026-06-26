@@ -1,23 +1,30 @@
-import cn from "clsx";
+import { CustomInputProps } from "@/type";
 import { useState } from "react";
 import { Text, TextInput, View } from 'react-native';
-import { CustomInputProps } from "./type";
 
 const CustomInput = ({
     placeholder = 'Enter text',
-    value, 
+    value,
     onChangeText,
     label,
     secureTextEntry = false,
-    keyboardType="default"
+    keyboardType = "default"
 }: CustomInputProps) => {
     const [isFocused, setIsFocused] = useState(false);
 
     return (
-        <View className="w-full">
-            <Text className="label">{label}</Text>
-
-            <TextInput 
+        <View style={{ width: "100%" }}>
+            <Text style={{
+                fontSize: 12,
+                fontWeight: "600",
+                color: "#5A6475",
+                marginBottom: 6,
+                textTransform: "uppercase",
+                letterSpacing: 0.5,
+            }}>
+                {label}
+            </Text>
+            <TextInput
                 autoCapitalize="none"
                 autoCorrect={false}
                 value={value}
@@ -27,11 +34,20 @@ const CustomInput = ({
                 onFocus={() => setIsFocused(true)}
                 onBlur={() => setIsFocused(false)}
                 placeholder={placeholder}
-                placeholderTextColor="#888"
-                className={cn('input', isFocused ? 'border-primary' : 'border-gray-300')}
+                placeholderTextColor="#C4CBD6"
+                style={{
+                    backgroundColor: "#F7F8FA",
+                    borderRadius: 12,
+                    paddingHorizontal: 14,
+                    paddingVertical: 12,
+                    fontSize: 14,
+                    color: "#1A1A2E",
+                    borderWidth: 1.5,
+                    borderColor: isFocused ? "#4CAF72" : "#E8EDF2",
+                }}
             />
         </View>
-    )
-}
+    );
+};
 
-export default CustomInput
+export default CustomInput;

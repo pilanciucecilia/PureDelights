@@ -10,8 +10,8 @@ export const appwriteConfig = {
     userTableId: 'user',
     categoriesTableId: 'categories',
     menuTableId: 'menu',
-    customizationsTableId: 'customizations',
-    menuCustomizationsTableId: 'menu_customizations'
+    addressesTableId: 'addresses',
+    ordersTableId: 'orders'
 }
 
 export const client = new Client();
@@ -99,6 +99,137 @@ export const getCategories = async () => {
         )
 
         return categories.documents;
+    } catch (e) {
+        throw new Error(e as string);
+    }
+}
+
+export const getAddresses = async (userId: string) => {
+    try {
+        const result = await databases.listDocuments(
+            appwriteConfig.databaseId,
+            appwriteConfig.addressesTableId,
+            [Query.equal('userId', userId)]
+        );
+        return result.documents;
+    } catch (e) {
+        throw new Error(e as string);
+    }
+}
+
+export const createAddress = async (userId: string, data: {
+    label: string;
+    street: string;
+    number: string;
+    floor?: string;
+    apartment?: string;
+    city: string;
+    notes?: string;
+    isDefault: boolean;
+}) => {
+    try {
+        if (data.isDefault) {
+            await clearDefaultAddress(userId);
+        }
+        return await databases.createDocument(
+            appwriteConfig.databaseId,
+            appwriteConfig.addressesTableId,
+            ID.unique(),
+            { ...data, userId }
+        );
+    } catch (e) {
+        throw new Error(e as string);
+    }
+}
+
+export const updateAddress = async (addressId: string, userId: string, data: {
+    label?: string;
+    street?: string;
+    number?: string;
+    floor?: string;
+    apartment?: string;
+    city?: string;
+    notes?: string;
+    isDefault?: boolean;
+}) => {
+    try {
+        if (data.isDefault) {
+            await clearDefaultAddress(userId);
+        }
+        return await databases.updateDocument(
+            appwriteConfig.databaseId,
+            appwriteConfig.addressesTableId,
+            addressId,
+            data
+        );
+    } catch (e) {
+        throw new Error(e as string);
+    }
+}
+
+export const deleteAddress = async (addressId: string) => {
+    try {
+        await databases.deleteDocument(
+            appwriteConfig.databaseId,
+            appwriteConfig.addressesTableId,
+            addressId
+        );
+    } catch (e) {
+        throw new Error(e as string);
+    }
+}
+
+const clearDefaultAddress = async (userId: string) => {
+    try {
+        const existing = await databases.listDocuments(
+            appwriteConfig.databaseId,
+            appwriteConfig.addressesTableId,
+            [Query.equal('userId', userId), Query.equal('isDefault', true)]
+        );
+        await Promise.all(
+            existing.documents.map((doc) =>
+                databases.updateDocument(
+                    appwriteConfig.databaseId,
+                    appwriteConfig.addressesTableId,
+                    doc.$id,
+                    { isDefault: false }
+                )
+            )
+        );
+    } catch (e) {
+    }
+}
+
+export const signOut = async () => {
+    try {
+        await account.deleteSession('current');
+    } catch (e) {
+        throw new Error(e as string);
+    }
+}
+
+export const deleteAccount = async (userId: string) => {
+    try {
+        const addresses = await databases.listDocuments(
+            appwriteConfig.databaseId,
+            appwriteConfig.addressesTableId,
+            [Query.equal('userId', userId)]
+        );
+        await Promise.all(
+            addresses.documents.map((doc) =>
+                databases.deleteDocument(
+                    appwriteConfig.databaseId,
+                    appwriteConfig.addressesTableId,
+                    doc.$id
+                )
+            )
+        );
+        await databases.deleteDocument(
+            appwriteConfig.databaseId,
+            appwriteConfig.userTableId,
+            userId
+        );
+        await account.deleteSession('current');
     } catch (e) {
         throw new Error(e as string);
     }

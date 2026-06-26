@@ -1,67 +1,181 @@
-import CartButton from "@/components/CartButton";
-import { images, offers } from "@/constants";
+import { images } from "@/constants";
 import useAuthStore from "@/store/auth.store";
-import cn from 'clsx';
-import React, { Fragment } from "react";
-import { FlatList, Image, Pressable, Text, TouchableOpacity, View } from "react-native";
+import { router } from "expo-router";
+import {
+    ImageBackground,
+    ScrollView,
+    Text,
+    TouchableOpacity,
+    View
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function Index() {
-  const { user } = useAuthStore();
+    const { user } = useAuthStore();
 
-  return (
-    <SafeAreaView className="flex-1 bg-white">
-      <FlatList
-        data={offers}
-        renderItem={({ item, index }) => {
-          const isEven = index % 2 === 0;
+    return (
+        <SafeAreaView style={{ flex: 1, backgroundColor: "#F7F8FA" }} edges={["top"]}>
+            <ScrollView contentContainerStyle={{ paddingBottom: 120 }} showsVerticalScrollIndicator={false}>
 
-          return (
-            <View>
-              <Pressable 
-                className={cn("offer-card", isEven ? 'flex-row-reverse' : 'flex-row')}
-                style={{ backgroundColor: item.color }}
-                android_ripple={{ color: "#fffff22"}}
-              >
+                <View style={{
+                    marginHorizontal: 16,
+                    marginTop: 16,
+                    borderRadius: 28,
+                    overflow: "hidden",
+                    height: 480,
+                }}>
+                    <ImageBackground
+                        source={images.homephoto}
+                        style={{ flex: 1, justifyContent: "space-between" }}
+                        resizeMode="cover"
+                    >
+                        <View style={{
+                            position: "absolute",
+                            bottom: 0, left: 0, right: 0,
+                            height: "70%",
+                            backgroundColor: "rgba(10, 30, 15, 0.62)",
+                            borderBottomLeftRadius: 28,
+                            borderBottomRightRadius: 28,
+                        }} />
 
-                {({ pressed }) => (
-                  <Fragment>
-                    <View className={"h-full w-1/2"}>
-                      <Image source={item.image} className={"size-full"} resizeMode={"contain"} />
+                        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", padding: 18 }}>
+                            <View>
+                                <Text style={{ color: "#1A1A2E", fontSize: 12, fontWeight: "600", letterSpacing: 1, textTransform: "uppercase" }}>
+                                    Bun venit
+                                </Text>
+                                <Text style={{ color: "#1A1A2E", fontSize: 16, fontWeight: "700", marginTop: 2 }}>
+                                    {user?.name ? `${user.name.split(" ")[0]}` : "PureDelights"}
+                                </Text>
+                            </View>
+                        </View>
+
+                        <View style={{ padding: 22, paddingBottom: 28 }}>
+                            <View style={{
+                                alignSelf: "flex-start",
+                                backgroundColor: "#4CAF72",
+                                paddingHorizontal: 12,
+                                paddingVertical: 4,
+                                borderRadius: 20,
+                                marginBottom: 12,
+                            }}>
+                                <Text style={{ color: "#fff", fontSize: 12, fontWeight: "700", letterSpacing: 0.5 }}>
+                                    PureDelights
+                                </Text>
+                            </View>
+
+                            <Text style={{
+                                color: "#fff",
+                                fontSize: 34,
+                                fontWeight: "800",
+                                lineHeight: 40,
+                                letterSpacing: -0.5,
+                                marginBottom: 8,
+                            }}>
+                                Mâncare bună,{"\n"}făcută cu grijă.
+                            </Text>
+
+                            <Text style={{
+                                color: "rgba(255,255,255,0.75)",
+                                fontSize: 14,
+                                lineHeight: 21,
+                                marginBottom: 24,
+                            }}>
+                                Ingrediente locale, rețete sănătoase,{"\n"}livrate direct la tine.
+                            </Text>
+
+                            <TouchableOpacity
+                                onPress={() => router.push("/(tabs)/search")}
+                                style={{
+                                    backgroundColor: "#4CAF72",
+                                    paddingVertical: 15,
+                                    borderRadius: 16,
+                                    alignItems: "center",
+                                    shadowColor: "#4CAF72",
+                                    shadowOffset: { width: 0, height: 4 },
+                                    shadowOpacity: 0.4,
+                                    shadowRadius: 12,
+                                    elevation: 5,
+                                }}
+                            >
+                                <Text style={{ color: "#fff", fontSize: 16, fontWeight: "700", letterSpacing: 0.2 }}>
+                                    Comandă acum
+                                </Text>
+                            </TouchableOpacity>
+                        </View>
+                    </ImageBackground>
+                </View>
+
+                <View style={{ marginHorizontal: 16, marginTop: 20 }}>
+                    <Text style={{
+                        fontSize: 13,
+                        fontWeight: "700",
+                        color: "#9BA5B4",
+                        letterSpacing: 1,
+                        textTransform: "uppercase",
+                        marginBottom: 12,
+                    }}>
+                        De ce PureDelights?
+                    </Text>
+
+                    <View style={{ gap: 10 }}>
+                        {[
+                            { title: "Proaspăt zilnic", desc: "Preparăm în fiecare dimineață cu ingrediente de sezon." },
+                            { title: "Local", desc: "Colaborăm cu producători locali din zona ta." },
+                            { title: "Sănătos", desc: "Fără aditivi, fără conservanți - doar ce e bun pentru tine." },
+                        ].map((item) => (
+                            <View key={item.title} style={{
+                                backgroundColor: "#FFFFFF",
+                                borderRadius: 16,
+                                padding: 16,
+                                shadowColor: "#1A1A2E",
+                                shadowOffset: { width: 0, height: 2 },
+                                shadowOpacity: 0.05,
+                                shadowRadius: 8,
+                                elevation: 1,
+                            }}>
+                                <Text style={{ fontSize: 14, fontWeight: "700", color: "#1A1A2E", marginBottom: 4 }}>
+                                    {item.title}
+                                </Text>
+                                <Text style={{ fontSize: 13, color: "#9BA5B4", lineHeight: 18 }}>
+                                    {item.desc}
+                                </Text>
+                            </View>
+                        ))}
                     </View>
-                     
-                    <View  className={cn("offer-card__info", isEven ? 'pl-10' : 'pr-10')}>
-                      <Text className="h1-bold text-white leading-tight">
-                        {item.title}
-                      </Text>
-                      <Image 
-                        source={images.arrowRight}
-                        className="size-10"
-                        resizeMode="contain"
-                        tintColor="#ffffff"
-                      />
-                    </View>
-                  </Fragment>
-                )}
-              </Pressable>
-            </View>
-          )
-        }} 
-        contentContainerClassName="pb-28 px-5"
-        ListHeaderComponent={() => (
-          <View className="flex-between flex-row w-full my-5 px-5">
-            <View className="flex-start">
-              <Text className="small-bold text-primary">LIVREAZĂ LA</Text>
-              <TouchableOpacity className="flex-center flex-row gap-x-1 mt-0.5">
-                <Text className="paragraph-bold text-dark-100">Baia Mare</Text>
-                <Image source={images.arrowDown} className="size-3" resizeMode="contain" />
-              </TouchableOpacity> 
-            </View>
+                </View>
 
-        <CartButton />
-      </View>
-        )}
-      />
-    </SafeAreaView>
-  );
+                <View style={{
+                    marginHorizontal: 16,
+                    marginTop: 20,
+                    backgroundColor: "#1A1A2E",
+                    borderRadius: 20,
+                    padding: 20,
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                }}>
+                    <View>
+                        <Text style={{ color: "rgba(255,255,255,0.6)", fontSize: 12, fontWeight: "600", letterSpacing: 0.5 }}>
+                            PROGRAM LIVRARE
+                        </Text>
+                        <Text style={{ color: "#fff", fontSize: 16, fontWeight: "700", marginTop: 4 }}>
+                            Lun - Dum
+                        </Text>
+                        <Text style={{ color: "#4CAF72", fontSize: 14, fontWeight: "600", marginTop: 2 }}>
+                            10:00 - 22:00
+                        </Text>
+                    </View>
+                    <View style={{ alignItems: "flex-end" }}>
+                        <Text style={{ color: "rgba(255,255,255,0.6)", fontSize: 12, fontWeight: "600", letterSpacing: 0.5 }}>
+                            LIVRARE ÎN
+                        </Text>
+                        <Text style={{ color: "#fff", fontSize: 28, fontWeight: "800", marginTop: 2 }}>
+                            30 min
+                        </Text>
+                    </View>
+                </View>
+
+            </ScrollView>
+        </SafeAreaView>
+    );
 }

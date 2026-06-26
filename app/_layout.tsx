@@ -4,7 +4,6 @@ import { useEffect } from "react";
 
 import useAuthStore from '@/store/auth.store';
 import * as Sentry from '@sentry/react-native';
-import './globals.css';
 
 Sentry.init({
   dsn: 'https://550d93c2aefb50c7f1c76259e56b833c@o4510806014689280.ingest.de.sentry.io/4510806033170512',
